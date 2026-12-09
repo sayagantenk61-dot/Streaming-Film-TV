@@ -381,14 +381,14 @@
         <span class="cover-veil"></span>
         <span class="catbadge film" title="film">FILM</span>
         <span class="play-badge">▶</span>
-        <span class="cover-tag">▶ SEGERA — SOURCE NYUSUL</span>
-        <span class="cover-ribbon">01 / 2026</span>
+        <span class="cover-tag">▶ KLIK UNTUK PUTAR</span>
+        <span class="cover-ribbon">01 / 1080P</span>
       </button>
 
       <div class="meta">
         <h2>WILDWOOD (2026)</h2>
         <div class="specs">
-          <i class="cat">FILM</i><i>LAIKA</i><i>STOP-MOTION</i><i>PG-13</i><i>23 OKT 2026</i>
+          <i class="cat">FILM</i><i>LAIKA</i><i>1080P</i><i>02:10:29</i><i>2.77 GB</i><i>H264+AAC</i>
         </div>
       </div>
 
@@ -400,14 +400,30 @@
               <button class="closebtn" onclick="closePopup(1)">✕ TUTUP</button>
             </div>
             <div class="video-box">
-              <div style="aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#000;color:#8a8a8a;font-family:'IBM Plex Mono',monospace;text-align:center;padding:20px">
-                <div style="font-size:40px;line-height:1">🎬</div>
-                <div style="font-size:13px;font-weight:800;letter-spacing:3px;color:#c9c9c9">SOURCE BELUM TERSEDIA</div>
-                <div style="font-size:10px;letter-spacing:1px;opacity:.6;max-width:340px">poster udah siap — file film nyusul, card ini otomatis bisa diputar begitu source di-upload</div>
-              </div>
+              <video id="vid1" preload="none" controls playsinline
+                src="https://github.com/sayagantenk61-dot/Streaming-Film-TV/releases/download/wildwood-2026-1080p/wildwood-2026-1080p-part1.mp4"></video>
             </div>
-            <div class="popup-foot" style="justify-content:center">
-              <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;opacity:.55">// WILDWOOD (2026) · LAIKA · DIR. TRAVIS KNIGHT</span>
+            <div class="popup-foot">
+              <div class="skip-row">
+                <span class="skip-label back">◀ MUNDUR</span>
+                <button class="seek" onclick="skipTo(1,-600)">-10:00</button>
+                <button class="seek" onclick="skipTo(1,-60)">-1:00</button>
+                <button class="seek" onclick="skipTo(1,-10)">-0:10</button>
+              </div>
+              <div class="skip-row">
+                <span class="skip-label fwd">MAJU ▶</span>
+                <button class="seek" onclick="skipTo(1,10)">+0:10</button>
+                <button class="seek" onclick="skipTo(1,60)">+1:00</button>
+                <button class="seek" onclick="skipTo(1,600)">+10:00</button>
+              </div>
+              <div class="skip-row part-row">
+                <span class="skip-label" style="background:var(--blue);color:var(--paper);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)">1080P · 2 PART</span>
+                <button class="seek partbtn active" id="p1-1" onclick="setPart(1,1)">PART 1</button>
+                <button class="seek partbtn" id="p1-2" onclick="setPart(1,2)">PART 2</button>
+              </div>
+              <div class="skip-row" style="justify-content:center">
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;opacity:.55">// WILDWOOD (2026) · LAIKA · DIR. TRAVIS KNIGHT</span>
+              </div>
             </div>
           </div>
         </div>
@@ -477,53 +493,9 @@
 
   // video multi-part (ROYD-183): daftar src per part
   var PARTS = {
-    3: [
-      'https://github.com/sayagantenk61-dot/video-vault/releases/download/royd-183-720p/royd-183-720p-part1.mp4',
-      'https://github.com/sayagantenk61-dot/video-vault/releases/download/royd-183-720p/royd-183-720p-part2.mp4'
-    ],
-    5: [
-      'https://github.com/sayagantenk61-dot/video-vault/releases/download/nhdtc-142-720p/nhdtc-142-720p-part1.mp4',
-      'https://github.com/sayagantenk61-dot/video-vault/releases/download/nhdtc-142-720p/nhdtc-142-720p-part2.mp4'
-    ],
-    6: [
-      'https://github.com/sayagantenk61-dot/video-vault/releases/download/docp-264-720p/docp-264-720p-part1.mp4',
-      'https://github.com/sayagantenk61-dot/video-vault/releases/download/docp-264-720p/docp-264-720p-part2.mp4'
-    ],
-    8: [
-      'https://github.com/sayagantenk61-dot/video-vault/releases/download/huntc-229-720p/huntc-229-720p-part1.mp4',
-      'https://github.com/sayagantenk61-dot/video-vault/releases/download/huntc-229-720p/huntc-229-720p-part2.mp4'
-    ],
-    9: [
-      'https://github.com/sayagantenk61-dot/video-vault/releases/download/nhdta-783-720p/nhdta-783-720p-part1.mp4',
-      'https://github.com/sayagantenk61-dot/video-vault/releases/download/nhdta-783-720p/nhdta-783-720p-part2.mp4'
-    ],
-    10: [
-      'https://github.com/sayagantenk61-dot/video-vault/releases/download/nhdtc-136-720p/nhdtc-136-720p-part1.mp4',
-      'https://github.com/sayagantenk61-dot/video-vault/releases/download/nhdtc-136-720p/nhdtc-136-720p-part2.mp4'
-    ],
-    11: [
-      'https://github.com/sayagantenk61-dot/video-vault/releases/download/huntc-426-720p/huntc-426-720p-part1.mp4',
-      'https://github.com/sayagantenk61-dot/video-vault/releases/download/huntc-426-720p/huntc-426-720p-part2.mp4'
-    ],
-    12: [
-      'https://github.com/sayagantenk61-dot/video-vault/releases/download/huntc-217-720p/huntc-217-720p-part1.mp4',
-      'https://github.com/sayagantenk61-dot/video-vault/releases/download/huntc-217-720p/huntc-217-720p-part2.mp4'
-    ],
-    13: [
-      'https://github.com/sayagantenk61-dot/video-vault/releases/download/huntc-018-720p/huntc-018-720p-part1.mp4',
-      'https://github.com/sayagantenk61-dot/video-vault/releases/download/huntc-018-720p/huntc-018-720p-part2.mp4'
-    ],
-    14: [
-      'https://github.com/sayagantenk61-dot/video-vault/releases/download/huntc-286-720p/huntc-286-720p-part1.mp4',
-      'https://github.com/sayagantenk61-dot/video-vault/releases/download/huntc-286-720p/huntc-286-720p-part2.mp4'
-    ],
-    16: [
-      'https://github.com/sayagantenk61-dot/video-vault/releases/download/ngod-367-720p/ngod-367-720p-part1.mp4',
-      'https://github.com/sayagantenk61-dot/video-vault/releases/download/ngod-367-720p/ngod-367-720p-part2.mp4'
-    ],
-    18: [
-      'https://github.com/sayagantenk61-dot/video-vault/releases/download/jufe-626-720p/jufe-626-720p-part1.mp4',
-      'https://github.com/sayagantenk61-dot/video-vault/releases/download/jufe-626-720p/jufe-626-720p-part2.mp4'
+    1: [
+      'https://github.com/sayagantenk61-dot/Streaming-Film-TV/releases/download/wildwood-2026-1080p/wildwood-2026-1080p-part1.mp4',
+      'https://github.com/sayagantenk61-dot/Streaming-Film-TV/releases/download/wildwood-2026-1080p/wildwood-2026-1080p-part2.mp4'
     ]
   };
   // ================= MULTI-PART ENGINE =================
