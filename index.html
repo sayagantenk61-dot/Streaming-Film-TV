@@ -42,7 +42,20 @@
     padding:20px 22px;
     margin-bottom:12px;
     transform:rotate(-0.8deg);
+    display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;
   }
+  .devtip{
+    display:inline-block;white-space:nowrap;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:clamp(10px,1.3vw,13px);
+    font-weight:900;letter-spacing:2px;text-transform:uppercase;
+    background:var(--lime);color:var(--ink);
+    border:3px solid var(--ink);
+    box-shadow:5px 5px 0 var(--pink);
+    padding:9px 13px;
+    transform:rotate(-2deg);
+  }
+  .devtip b{background:var(--ink);color:var(--lime);padding:1px 7px;margin-left:5px;letter-spacing:1.5px}
   .masthead h1{
     font-family:"Archivo Black", system-ui, sans-serif;
     font-size:clamp(24px,5vw,46px);
@@ -368,6 +381,7 @@
 
   <header class="masthead">
     <h1>STREAMING FILM <span>TV</span></h1>
+    <div class="devtip">DEV APK <b>FAHMI</b></div>
   </header>
 
   <div class="grid">
