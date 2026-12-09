@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STREAMING FILM TV — NEO BRUTALISM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0a0a0a;
+    --paper:#FFF8E7;
+    --yellow:#FFD500;
+    --orange:#FF4B00;
+    --pink:#FF7EB6;
+    --blue:#0057FF;
+    --lime:#B4FF39;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+
+  body{
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--ink) 2px, transparent 2px),
+      linear-gradient(90deg, var(--ink) 2px, transparent 2px);
+    background-size:28px 28px;
+    background-position:-2px -2px;
+    color:var(--ink);
+    font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    padding:26px 18px 80px;
+    min-height:100vh;
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+
+  /* ---------- MASTHEAD ---------- */
+  .masthead{
+    background:var(--ink);
+    color:var(--paper);
+    border:4px solid var(--ink);
+    box-shadow:10px 10px 0 var(--orange);
+    padding:20px 22px;
+    margin-bottom:12px;
+    transform:rotate(-0.8deg);
+  }
+  .masthead h1{
+    font-family:"Archivo Black", system-ui, sans-serif;
+    font-size:clamp(24px,5vw,46px);
+    line-height:1.02;
+    letter-spacing:-1px;
+    text-transform:uppercase;
+  }
+  .masthead h1 span{color:var(--yellow)}
+  .masthead .sub{
+    margin-top:8px;
+    font-size:12px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--lime);
+    font-weight:800;
+  }
+
+  /* ---------- COUNTER BAR ---------- */
+  .counterbar{
+    display:flex;gap:10px;flex-wrap:wrap;
+    margin:22px 0 34px;
+  }
+  .chip{
+    background:var(--paper);
+    border:4px solid var(--ink);
+    box-shadow:5px 5px 0 var(--ink);
+    padding:7px 13px;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+  }
+  .chip b{background:var(--lime);padding:1px 6px;border:2px solid var(--ink);margin-left:6px}
+
+  /* ---------- GRID ---------- */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(340px,1fr));
+    gap:34px 30px;
+    align-items:start;
+  }
+
+  .card{position:relative}
+
+  .numtag{
+    position:absolute;
+    top:-16px;left:-10px;
+    background:var(--ink);
+    color:var(--yellow);
+    border:4px solid var(--ink);
+    font-family:"Archivo Black",sans-serif;
+    font-size:19px;
+    padding:5px 12px;
+    z-index:6;
+    transform:rotate(-6deg);
+    box-shadow:4px 4px 0 var(--pink);
+  }
+
+  /* ---------- COVER BUTTON ---------- */
+  .cover{
+    display:block;
+    position:relative;
+    width:100%;
+    padding:0;
+    border:4px solid var(--ink);
+    background:var(--ink);
+    box-shadow:10px 10px 0 var(--ink);
+    cursor:pointer;
+    overflow:hidden;
+    transition:box-shadow .18s ease, transform .18s ease;
+    font-family:inherit;
+    text-align:left;
+  }
+  .cover:hover{
+    box-shadow:14px 14px 0 var(--orange);
+    transform:translate(-3px,-3px);
+  }
+  .cover:active{
+    box-shadow:3px 3px 0 var(--ink);
+    transform:translate(4px,4px);
+  }
+  .cover img{
+    display:block;width:100%;height:auto;
+    aspect-ratio:16/9;object-fit:cover;
+    filter:saturate(1.12) contrast(1.05);
+    transition:transform .4s ease, filter .3s ease;
+  }
+  .cover:hover img{transform:scale(1.035);filter:saturate(1.28) contrast(1.1)}
+
+  .cover-veil{
+    position:absolute;inset:0;
+    background:linear-gradient(180deg, rgba(10,10,10,0) 40%, rgba(10,10,10,.72) 100%);
+    pointer-events:none;
+  }
+
+  .play-badge{
+    position:absolute;
+    top:50%;left:50%;
+    transform:translate(-50%,-50%) rotate(-4deg);
+    width:78px;height:78px;
+    border-radius:50%;
+    background:var(--orange);
+    border:4px solid var(--ink);
+    box-shadow:6px 6px 0 var(--ink);
+    display:grid;place-items:center;
+    font-size:26px;
+    color:var(--ink);
+    transition:transform .2s ease, background .2s ease;
+  }
+  .cover:hover .play-badge{
+    transform:translate(-50%,-50%) rotate(6deg) scale(1.1);
+    background:var(--yellow);
+  }
+
+  .cover-tag{
+    position:absolute;
+    bottom:12px;left:12px;
+    background:var(--lime);
+    border:3px solid var(--ink);
+    padding:5px 10px;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:1.4px;
+    text-transform:uppercase;
+    transform:rotate(-2deg);
+  }
+  .cover-ribbon{
+    position:absolute;
+    top:12px;right:12px;
+    background:var(--pink);
+    border:3px solid var(--ink);
+    padding:5px 10px;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:1.4px;
+    transform:rotate(3deg);
+  }
+
+  /* ---------- META ---------- */
+  .meta{
+    margin-top:16px;
+    background:var(--yellow);
+    border:4px solid var(--ink);
+    box-shadow:6px 6px 0 var(--ink);
+    padding:12px 14px;
+    transform:rotate(-0.6deg);
+  }
+  .meta h2{
+    font-family:"Archivo Black",sans-serif;
+    font-size:clamp(15px,2.2vw,21px);
+    text-transform:uppercase;
+    letter-spacing:-.4px;
+    margin-bottom:7px;
+  }
+  .meta .specs{
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:1.1px;
+    text-transform:uppercase;
+    display:flex;gap:8px;flex-wrap:wrap;
+  }
+  .meta .specs i{
+    font-style:normal;
+    background:var(--ink);
+    color:var(--paper);
+    padding:2px 7px;
+  }
+
+  /* ---------- DROP-DOWN POPUP ---------- */
+  .popup-wrap{
+    display:grid;
+    grid-template-rows:0fr;
+    transition:grid-template-rows .55s cubic-bezier(.16,1,.3,1);
+  }
+  .popup-wrap.open{grid-template-rows:1fr}
+  .popup-inner{overflow:hidden;min-height:0}
+
+  .popup{
+    margin-top:20px;
+    background:var(--paper);
+    border:4px solid var(--ink);
+    box-shadow:12px 12px 0 var(--ink);
+    transform:translateY(-26px);
+    opacity:0;
+    transition:transform .45s cubic-bezier(.16,1,.3,1), opacity .3s ease;
+  }
+  .popup-wrap.open .popup{transform:translateY(0);opacity:1}
+
+  .popup-head{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    background:var(--blue);
+    color:#fff;
+    border-bottom:4px solid var(--ink);
+    padding:10px 14px;
+  }
+  .popup-head .ttl{
+    font-family:"Archivo Black",sans-serif;
+    font-size:13px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+  }
+  .closebtn{
+    background:var(--orange);
+    color:var(--ink);
+    border:3px solid var(--ink);
+    box-shadow:3px 3px 0 var(--ink);
+    font-family:inherit;
+    font-weight:800;
+    font-size:11px;
+    letter-spacing:1px;
+    padding:6px 11px;
+    cursor:pointer;
+    text-transform:uppercase;
+  }
+  .closebtn:hover{background:var(--yellow)}
+  .closebtn:active{box-shadow:0 0 0 var(--ink);transform:translate(3px,3px)}
+
+  .video-box{
+    background:var(--ink);
+    padding:0;
+    border-bottom:4px solid var(--ink);
+  }
+  .video-box video{
+    display:block;width:100%;height:auto;
+    aspect-ratio:16/9;
+    background:var(--ink);
+  }
+
+  .popup-foot{
+    display:flex;flex-direction:column;gap:10px;
+    padding:12px 14px;
+  }
+  .skip-row{
+    display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+  }
+  .seek{
+    background:var(--paper);
+    border:3px solid var(--ink);
+    box-shadow:3px 3px 0 var(--ink);
+    font-family:inherit;
+    font-weight:800;
+    font-size:10px;
+    letter-spacing:1px;
+    padding:6px 10px;
+    cursor:pointer;
+    text-transform:uppercase;
+  }
+  .seek:hover{background:var(--lime)}
+  .seek:active{box-shadow:0 0 0 var(--ink);transform:translate(3px,3px)}
+  .seek.play{background:var(--orange)}
+
+  .skip-label{
+    font-family:"Archivo Black",sans-serif;
+    font-size:11px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    padding:6px 8px;
+  }
+  .skip-label.back{background:var(--pink);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+  .skip-label.fwd{background:var(--lime);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+  .skip-gap{flex:1;min-width:10px}
+  .popup-foot .seek{flex:1 1 auto;min-width:70px;text-align:center}
+  .partbtn.active{background:var(--orange)}
+
+  /* ---------- FOOT ---------- */
+  .foot-note{
+    margin-top:56px;
+    background:var(--ink);
+    color:var(--paper);
+    border:4px solid var(--ink);
+    box-shadow:8px 8px 0 var(--pink);
+    padding:14px 16px;
+    font-size:11px;
+    letter-spacing:.7px;
+    line-height:1.8;
+  }
+  .foot-note a{color:var(--lime);text-decoration:none;border-bottom:2px dashed var(--lime)}
+  .foot-note code{background:var(--yellow);color:var(--ink);padding:1px 5px;border:2px solid var(--paper)}
+
+  #status{
+    margin-top:14px;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:1.2px;
+    text-transform:uppercase;
+    background:var(--lime);
+    border:3px solid var(--ink);
+    display:inline-block;
+    padding:6px 11px;
+    box-shadow:4px 4px 0 var(--ink);
+  }
+
+/* ==== vault: resume-watch (disuntik htmlfeat) ==== */
+.video-box{position:relative}
+/* auto-next overlay: notif pindah part */
+.autonext{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .2s}
+.autonext.show{opacity:1}
+.autonext i{background:var(--orange);color:var(--paper);font-style:normal;font-weight:800;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.09em;font-size:13px;padding:10px 16px;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);text-align:center;max-width:88%}
+.resume-toast{
+  position:absolute;left:12px;right:12px;top:12px;z-index:5;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  background:var(--yellow);border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink);
+  padding:10px 12px;transform:translateY(-150%);opacity:0;
+  transition:transform .35s cubic-bezier(.16,1,.3,1), opacity .25s ease;
+}
+.resume-toast.show{transform:translateY(0);opacity:1}
+.resume-toast .rt-msg{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.resume-toast .rt-msg b{background:var(--ink);color:var(--paper);padding:1px 6px;margin-left:4px}
+.resume-toast .rt-btns{display:flex;gap:8px;flex-wrap:wrap}
+.resume-toast button{
+  font-family:inherit;font-weight:800;font-size:10px;letter-spacing:1px;text-transform:uppercase;
+  border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:6px 10px;cursor:pointer;
+  background:var(--paper);
+}
+.resume-toast .rt-yes{background:var(--lime)}
+.resume-toast .rt-no{background:var(--pink)}
+.resume-toast button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+
+  /* ---------- KATEGORI: JAV vs NON-JAV ---------- */
+  .catbadge{
+    position:absolute;top:12px;left:12px;z-index:5;
+    font-size:10px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;
+    padding:5px 9px;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);
+  }
+  .catbadge.jav{background:var(--orange);color:var(--paper)}
+  .catbadge.nonjav{background:var(--blue);color:var(--paper)}
+  .chip.chip-jav b{background:var(--orange);color:var(--paper)}
+  .chip.chip-nonjav b{background:var(--blue);color:var(--paper)}
+
+  .filterbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:-16px 0 32px}
+  .filterbar .flabel{
+    font-size:11px;font-weight:900;letter-spacing:2px;text-transform:uppercase;
+    background:var(--yellow);border:4px solid var(--ink);padding:7px 11px;box-shadow:5px 5px 0 var(--ink);
+  }
+  .fbtn{
+    font-family:inherit;font-size:11px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;
+    background:var(--paper);color:var(--ink);border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);
+    padding:8px 14px;cursor:pointer;
+    transition:transform .12s ease,box-shadow .12s ease,background .12s ease,color .12s ease;
+  }
+  .fbtn b{background:var(--ink);color:var(--paper);padding:1px 6px;margin-left:6px}
+  .fbtn:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--orange)}
+  .fbtn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+  .fbtn.active{background:var(--ink);color:var(--paper)}
+  .fbtn.active b{background:var(--yellow);color:var(--ink)}
+  .fbtn[data-filter="jav"].active{background:var(--orange);color:var(--paper)}
+  .fbtn[data-filter="nonjav"].active{background:var(--blue);color:var(--paper)}
+  .fbtn[data-filter="jav"].active b,
+  .fbtn[data-filter="nonjav"].active b{background:var(--paper);color:var(--ink)}
+
+  .card[hidden]{display:none!important}
+  /* NON-JAV: accent biru biar langsung kebedain tanpa baca label */
+  .card[data-cat="nonjav"] .cover{box-shadow:10px 10px 0 var(--blue)}
+  .card[data-cat="nonjav"] .cover:hover{box-shadow:14px 14px 0 var(--blue)}
+  .card[data-cat="nonjav"] .numtag{box-shadow:4px 4px 0 var(--blue)}
+  .meta .specs i.cat{background:var(--orange);color:var(--paper);letter-spacing:1.2px}
+  .card[data-cat="nonjav"] .meta .specs i.cat{background:var(--blue)}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <h1>STREAMING FILM <span>TV</span></h1>
+    <div class="sub">// 0 JAV · 0 NON-JAV · 0 ASSETS · EMBEDDED FROM GITHUB</div>
+  </header>
+
+  <div class="counterbar">
+    <div class="chip">assets<b>0</b></div>
+    <div class="chip">resolusi<b>720P</b></div>
+    <div class="chip">codec<b>H264+AAC</b></div>
+    <div class="chip">total<b>0 GB</b></div>
+    <div class="chip chip-jav">jav<b>0</b></div>
+    <div class="chip chip-nonjav">non-jav<b>0</b></div>
+  </div>
+
+  <div class="filterbar" id="filterbar">
+    <span class="flabel">FILTER</span>
+    <button type="button" class="fbtn active" data-filter="all" onclick="filterCat('all')">SEMUA<b>0</b></button>
+    <button type="button" class="fbtn" data-filter="jav" onclick="filterCat('jav')">JAV<b>0</b></button>
+    <button type="button" class="fbtn" data-filter="nonjav" onclick="filterCat('nonjav')">NON-JAV<b>0</b></button>
+  </div>
+
+  <div class="grid">
+
+    <div style="grid-column:1/-1;padding:80px 20px;text-align:center;color:#666;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:2px">// BELUM ADA ASSET — VAULT KOSONG, SIAP DIISI</div>
+
+  </div>
+
+  <div id="status">siap — klik cover untuk membuka popup</div>
+
+</div>
+
+<script>
+(function(){
+  var statusEl = document.getElementById('status');
+
+  window.openPopup = function(n){
+    var vid = document.getElementById('vid' + n);
+    var pop = document.getElementById('pop' + n);
+
+    // tutup popup lain biar cuma satu yang kebuka
+    [].forEach(function(i){
+      if(i !== n){
+        var other = document.getElementById('pop' + i);
+        var ov = document.getElementById('vid' + i);
+        if(other.classList.contains('open')){
+          other.classList.remove('open');
+          if(ov){ ov.pause(); }
+        }
+      }
+    });
+
+    if(pop.classList.contains('open')){
+      closePopup(n);
+      return;
+    }
+
+    pop.classList.add('open');
+    if(vid.getAttribute('preload') !== 'auto'){ vid.setAttribute('preload','auto'); }
+    statusEl.textContent = 'memuat #0' + n + ' — popup terbuka';
+
+    setTimeout(function(){
+      try{ vid.play().catch(function(){}); }catch(e){}
+      pop.scrollIntoView({behavior:'smooth', block:'center'});
+    }, 540);
+  };
+
+  window.closePopup = function(n){
+    var pop = document.getElementById('pop' + n);
+    var vid = document.getElementById('vid' + n);
+    pop.classList.remove('open');
+    if(vid){ vid.pause(); }
+    statusEl.textContent = 'popup #0' + n + ' ditutup';
+  };
+
+  // lompat mundur/maju: d dalam detik (mis. -600 = mundur 10 menit)
+  window.skipTo = function(n, d){
+    var vid = document.getElementById('vid' + n);
+    if(!vid) return;
+    var t = (vid.currentTime || 0) + d;
+    if(t < 0) t = 0;
+    if(vid.duration && isFinite(vid.duration) && t > vid.duration) t = vid.duration;
+    vid.currentTime = t;
+    var a = Math.abs(d);
+    var lbl = (d < 0 ? '-' : '+') + Math.floor(a/60) + ':' + String(a%60).padStart(2,'0');
+    var cur = Math.floor(t/60) + ':' + String(Math.floor(t%60)).padStart(2,'0');
+    statusEl.textContent = 'skip #' + n + ' ' + lbl + ' -> kini ' + cur;
+  };
+
+  // video multi-part (ROYD-183): daftar src per part
+  var PARTS = {
+    3: [
+      'https://github.com/sayagantenk61-dot/video-vault/releases/download/royd-183-720p/royd-183-720p-part1.mp4',
+      'https://github.com/sayagantenk61-dot/video-vault/releases/download/royd-183-720p/royd-183-720p-part2.mp4'
+    ],
+    5: [
+      'https://github.com/sayagantenk61-dot/video-vault/releases/download/nhdtc-142-720p/nhdtc-142-720p-part1.mp4',
+      'https://github.com/sayagantenk61-dot/video-vault/releases/download/nhdtc-142-720p/nhdtc-142-720p-part2.mp4'
+    ],
+    6: [
+      'https://github.com/sayagantenk61-dot/video-vault/releases/download/docp-264-720p/docp-264-720p-part1.mp4',
+      'https://github.com/sayagantenk61-dot/video-vault/releases/download/docp-264-720p/docp-264-720p-part2.mp4'
+    ],
+    8: [
+      'https://github.com/sayagantenk61-dot/video-vault/releases/download/huntc-229-720p/huntc-229-720p-part1.mp4',
+      'https://github.com/sayagantenk61-dot/video-vault/releases/download/huntc-229-720p/huntc-229-720p-part2.mp4'
+    ],
+    9: [
+      'https://github.com/sayagantenk61-dot/video-vault/releases/download/nhdta-783-720p/nhdta-783-720p-part1.mp4',
+      'https://github.com/sayagantenk61-dot/video-vault/releases/download/nhdta-783-720p/nhdta-783-720p-part2.mp4'
+    ],
+    10: [
+      'https://github.com/sayagantenk61-dot/video-vault/releases/download/nhdtc-136-720p/nhdtc-136-720p-part1.mp4',
+      'https://github.com/sayagantenk61-dot/video-vault/releases/download/nhdtc-136-720p/nhdtc-136-720p-part2.mp4'
+    ],
+    11: [
+      'https://github.com/sayagantenk61-dot/video-vault/releases/download/huntc-426-720p/huntc-426-720p-part1.mp4',
+      'https://github.com/sayagantenk61-dot/video-vault/releases/download/huntc-426-720p/huntc-426-720p-part2.mp4'
+    ],
+    12: [
+      'https://github.com/sayagantenk61-dot/video-vault/releases/download/huntc-217-720p/huntc-217-720p-part1.mp4',
+      'https://github.com/sayagantenk61-dot/video-vault/releases/download/huntc-217-720p/huntc-217-720p-part2.mp4'
+    ],
+    13: [
+      'https://github.com/sayagantenk61-dot/video-vault/releases/download/huntc-018-720p/huntc-018-720p-part1.mp4',
+      'https://github.com/sayagantenk61-dot/video-vault/releases/download/huntc-018-720p/huntc-018-720p-part2.mp4'
+    ],
+    14: [
+      'https://github.com/sayagantenk61-dot/video-vault/releases/download/huntc-286-720p/huntc-286-720p-part1.mp4',
+      'https://github.com/sayagantenk61-dot/video-vault/releases/download/huntc-286-720p/huntc-286-720p-part2.mp4'
+    ],
+    16: [
+      'https://github.com/sayagantenk61-dot/video-vault/releases/download/ngod-367-720p/ngod-367-720p-part1.mp4',
+      'https://github.com/sayagantenk61-dot/video-vault/releases/download/ngod-367-720p/ngod-367-720p-part2.mp4'
+    ],
+    18: [
+      'https://github.com/sayagantenk61-dot/video-vault/releases/download/jufe-626-720p/jufe-626-720p-part1.mp4',
+      'https://github.com/sayagantenk61-dot/video-vault/releases/download/jufe-626-720p/jufe-626-720p-part2.mp4'
+    ]
+  };
+  // ================= MULTI-PART ENGINE =================
+  var CURPART = {};          // n -> part yang sedang diputar
+  window.VAULT_PARTS = PARTS;
+
+  window.setPart = function(n, p){
+    var vid = document.getElementById('vid' + n);
+    if(!vid || !PARTS[n]) return;
+    var total = PARTS[n].length;
+    if(p < 1) p = 1;
+    if(p > total) p = total;
+    CURPART[n] = p;
+    vid.src = PARTS[n][p - 1];
+    vid.setAttribute('preload', 'auto');
+    try { vid.load(); } catch(e) {}
+    try { vid.currentTime = 0; } catch(e) {}
+    try { vid.play().catch(function(){}); } catch(e) {}
+    for(var i = 1; i <= total; i++){
+      var b = document.getElementById('p' + n + '-' + i);
+      if(b){ b.classList.toggle('active', i === p); }
+    }
+    var head = document.querySelector('#pop' + n + ' .popup-head .ttl');
+    if(head){
+      if(!head.getAttribute('data-base')) head.setAttribute('data-base', head.textContent);
+      head.textContent = head.getAttribute('data-base') + ' · PART ' + p + '/' + total;
+    }
+    statusEl.textContent = '#' + n + ' — part ' + p + '/' + total + ' diputar';
+    prefetchNext(n, p);
+  };
+
+  // warm-up part berikutnya (DNS/TLS/redirect) biar pindah part mulus
+  var PREFETCHED = {};
+  function prefetchNext(n, p){
+    var list = PARTS[n]; if(!list) return;
+    var next = list[p]; if(!next) return;
+    var k = n + ':' + p;
+    if(PREFETCHED[k]) return;
+    PREFETCHED[k] = 1;
+    try{
+      fetch(next, {method:'GET', headers:{'Range':'bytes=0-1'}, mode:'cors', cache:'force-cache'})
+        .then(function(r){ try{ return r.arrayBuffer(); }catch(e){} })
+        .catch(function(){});
+    }catch(e){}
+  }
+
+  function flashNext(vid, txt){
+    var box = vid.closest ? vid.closest('.video-box') : null;
+    if(!box) return;
+    var el = box.querySelector('.autonext');
+    if(!el){
+      el = document.createElement('div');
+      el.className = 'autonext';
+      el.innerHTML = '<i></i>';
+      box.appendChild(el);
+    }
+    el.querySelector('i').textContent = txt;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+  }
+
+  // AUTO-ADVANCE: part sekarang habis -> langsung part berikutnya
+  Object.keys(PARTS).forEach(function(k){
+    var n = parseInt(k, 10);
+    var v = document.getElementById('vid' + n);
+    if(!v) return;
+    v.addEventListener('ended', function(){
+      var total = PARTS[n].length;
+      var cur = CURPART[n] || 1;
+      if(cur < total){
+        var nx = cur + 1;
+        v.dataset.autoadv = '1';           // sinyal ke handler resume: jangan munculkan toast
+        flashNext(v, '▶ PART ' + cur + ' HABIS — LANJUT PART ' + nx);
+        window.setPart(n, nx);
+      }else{
+        flashNext(v, '✔ SEMUA PART SELESAI');
+        statusEl.textContent = '#' + n + ' — selesai (part ' + cur + '/' + total + ')';
+      }
+    });
+  });
+  // ====================================================
+
+  // tampilkan durasi asli begitu metadata kebaca
+  [].forEach(function(n){
+    var v = document.getElementById('vid' + n);
+    if(!v) return;
+    v.addEventListener('loadedmetadata', function(){
+      var d = v.duration;
+      if(!isFinite(d)) return;
+      var h = Math.floor(d/3600), m = Math.floor((d%3600)/60), s = Math.floor(d%60);
+      statusEl.textContent = '#' + n + ' metadata ok — durasi ' + h + ':' +
+        String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+    });
+  });
+
+  // ESC = tutup semua
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Escape') return;
+    var open = document.querySelectorAll('.popup-wrap.open');
+    for(var i = 0; i < open.length; i++){
+      var m = /^pop(\d+)$/.exec(open[i].id);
+      if(m){ window.closePopup(parseInt(m[1], 10)); }
+    }
+  });
+})();
+</script>
+<!-- vault: resume-watch (disuntik htmlfeat) -->
+
+<script>
+(function(){
+  function fmt(t){
+    t = Math.floor(t || 0);
+    var h = Math.floor(t/3600), m = Math.floor((t%3600)/60), s = Math.floor(t%60);
+    return (h ? h + ':' : '') + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+  }
+  // kunci per file video (otomatis beda antar part)
+  function slug(v){
+    var f = (v.currentSrc || v.src || '').split('?')[0];
+    return f.split('/').pop() || 'video';
+  }
+  function key(n, v){ return 'vault_resume_' + n + '_' + slug(v); }
+  function save(n, v){
+    try{
+      if(v && isFinite(v.duration) && v.duration > 0){
+        localStorage.setItem(key(n, v), String(Math.floor(v.currentTime)));
+      }
+    }catch(e){}
+  }
+  function load(n, v){
+    try{
+      var x = parseFloat(localStorage.getItem(key(n, v)));
+      return isFinite(x) ? x : 0;
+    }catch(e){ return 0; }
+  }
+  function clearPos(n, v){ try{ localStorage.removeItem(key(n, v)); }catch(e){} }
+
+  function toastFor(v){
+    var box = v.closest('.video-box'); if(!box) return null;
+    var t = box.querySelector('.resume-toast'); if(t) return t;
+    t = document.createElement('div');
+    t.className = 'resume-toast';
+    t.innerHTML =
+      '<div class="rt-msg">⏵ LANJUTKAN NONTON DI MENIT <b></b></div>' +
+      '<div class="rt-btns">' +
+      '<button type="button" class="rt-yes">▶ LANJUTKAN</button>' +
+      '<button type="button" class="rt-no">↺ MULAI DARI AWAL</button>' +
+      '</div>';
+    box.appendChild(t);
+    return t;
+  }
+
+  function showResume(n, v){
+    // part baru hasil auto-lanjut: jangan tampilkan toast "lanjutkan nonton"
+    if(v.dataset && v.dataset.autoadv === '1'){ v.dataset.autoadv = ''; return; }
+    var t = load(n, v);
+    if(t < 5) return;                       // terlalu awal, tak perlu diingatkan
+    var dur = v.duration || 0;
+    if(dur && t >= dur - 3){ clearPos(n, v); return; }  // sudah selesai
+    var toast = toastFor(v); if(!toast) return;
+    toast.querySelector('b').textContent = fmt(t);
+    toast.classList.add('show');
+    toast.querySelector('.rt-yes').onclick = function(){
+      v.currentTime = t;
+      toast.classList.remove('show');
+      clearPos(n, v);
+      try{ v.play().catch(function(){}); }catch(e){}
+    };
+    toast.querySelector('.rt-no').onclick = function(){
+      clearPos(n, v);
+      v.currentTime = 0;
+      toast.classList.remove('show');
+      try{ v.play().catch(function(){}); }catch(e){}
+    };
+  }
+
+  var IDS = [];
+  Array.prototype.forEach.call(document.querySelectorAll('video[id^="vid"]'), function(v){
+    var m = /^vid(\d+)$/.exec(v.id);
+    if(m) IDS.push(parseInt(m[1], 10));
+  });
+  IDS.sort(function(a,b){ return a - b; });
+  var lastSave = 0;
+  IDS.forEach(function(n){
+    var v = document.getElementById('vid' + n); if(!v) return;
+    v.addEventListener('loadedmetadata', function(){ showResume(n, v); });
+    v.addEventListener('timeupdate', function(){
+      var now = Date.now();
+      if(now - lastSave > 2000){ lastSave = now; save(n, v); }
+    });
+    v.addEventListener('pause', function(){ save(n, v); });
+    v.addEventListener('ended', function(){ clearPos(n, v); });
+    v.addEventListener('seeked', function(){ save(n, v); });
+  });
+  function saveAll(){
+    IDS.forEach(function(n){
+      var v = document.getElementById('vid' + n);
+      if(v) save(n, v);
+    });
+  }
+  window.addEventListener('pagehide', saveAll);
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'hidden') saveAll();
+  });
+})();
+</script>
+
+<!-- vault: filter kategori (JAV / NON-JAV) -->
+<script>
+(function(){
+  var cards = document.querySelectorAll('.card');
+  var btns  = document.querySelectorAll('.fbtn');
+  var statusEl = document.getElementById('status');
+  var CATS = {};
+  Array.prototype.forEach.call(cards, function(c){
+    var k = c.getAttribute('data-cat') || 'jav';
+    CATS[k] = (CATS[k] || 0) + 1;
+  });
+  window.VAULT_CATS = CATS;
+
+  function closeAllPopups(){
+    Array.prototype.forEach.call(document.querySelectorAll('.popup-wrap.open'), function(p){
+      p.classList.remove('open');
+      var v = p.querySelector('video');
+      if(v){ try{ v.pause(); }catch(e){} }
+    });
+  }
+
+  window.filterCat = function(cat){
+    if(!cat) cat = 'all';
+    closeAllPopups();
+    var shown = 0;
+    Array.prototype.forEach.call(cards, function(c){
+      var k = c.getAttribute('data-cat') || 'jav';
+      var on = (cat === 'all' || k === cat);
+      if(on){ c.removeAttribute('hidden'); shown++; }
+      else  { c.setAttribute('hidden', ''); }
+    });
+    Array.prototype.forEach.call(btns, function(b){
+      b.classList.toggle('active', b.getAttribute('data-filter') === cat);
+    });
+    if(statusEl){
+      var LABEL = {jav:'JAV', nonjav:'NON-JAV'};
+      var extra = (cat === 'all') ? '' : ' (' + (LABEL[cat] || cat.toUpperCase()) + ')';
+      statusEl.textContent = 'filter' + extra + ' — ' + shown + '/' + cards.length + ' video tampil';
+    }
+    try{ localStorage.setItem('vault_filter', cat); }catch(e){}
+    return shown;
+  };
+
+  // shortcut keyboard 1/2/3 (abaikan saat fokus di input)
+  document.addEventListener('keydown', function(e){
+    var t = e.target && e.target.tagName;
+    if(t === 'INPUT' || t === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
+    if(e.key === '1') window.filterCat('all');
+    else if(e.key === '2') window.filterCat('jav');
+    else if(e.key === '3') window.filterCat('nonjav');
+  });
+
+  // pulihkan filter terakhir
+  try{
+    var f = localStorage.getItem('vault_filter');
+    if(f && f !== 'all') window.filterCat(f);
+  }catch(e){}
+})();
+</script>
+
+</body>
+</html>
