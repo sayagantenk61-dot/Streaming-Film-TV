@@ -338,6 +338,14 @@
   .meta .specs i.cat{background:var(--orange);color:var(--paper);letter-spacing:1.2px}
   .card[data-cat="nonjav"] .meta .specs i.cat{background:var(--blue)}
 
+  /* FILM: accent lime + poster portrait 2:3 */
+  .catbadge.film{background:var(--lime);color:var(--ink)}
+  .card[data-cat="film"] .cover{box-shadow:10px 10px 0 var(--lime)}
+  .card[data-cat="film"] .cover:hover{box-shadow:14px 14px 0 var(--lime)}
+  .card[data-cat="film"] .numtag{box-shadow:4px 4px 0 var(--lime)}
+  .card[data-cat="film"] .meta .specs i.cat{background:var(--lime);color:var(--ink)}
+  .card[data-cat="film"] .cover img{aspect-ratio:2/3}
+
   /* ---------- ORIENTATION / ANDROID TV ---------- */
   .rotate-hint{
     display:none;position:fixed;inset:0;z-index:99999;
@@ -364,7 +372,47 @@
 
   <div class="grid">
 
-    <div style="grid-column:1/-1;padding:80px 20px;text-align:center;color:#666;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:2px">// BELUM ADA ASSET — VAULT KOSONG, SIAP DIISI</div>
+    <!-- ================= CARD 1 ================= -->
+    <div class="card" data-cat="film">
+      <div class="numtag">#01</div>
+
+      <button class="cover" id="cover1" onclick="openPopup(1)" aria-label="Wildwood (2026)">
+        <img src="covers/wildwood-2026.jpg" alt="Wildwood (2026) poster">
+        <span class="cover-veil"></span>
+        <span class="catbadge film" title="film">FILM</span>
+        <span class="play-badge">▶</span>
+        <span class="cover-tag">▶ SEGERA — SOURCE NYUSUL</span>
+        <span class="cover-ribbon">01 / 2026</span>
+      </button>
+
+      <div class="meta">
+        <h2>WILDWOOD (2026)</h2>
+        <div class="specs">
+          <i class="cat">FILM</i><i>LAIKA</i><i>STOP-MOTION</i><i>PG-13</i><i>23 OKT 2026</i>
+        </div>
+      </div>
+
+      <div class="popup-wrap" id="pop1">
+        <div class="popup-inner">
+          <div class="popup">
+            <div class="popup-head">
+              <span class="ttl">▶ WILDWOOD (2026) — LAIKA</span>
+              <button class="closebtn" onclick="closePopup(1)">✕ TUTUP</button>
+            </div>
+            <div class="video-box">
+              <div style="aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#000;color:#8a8a8a;font-family:'IBM Plex Mono',monospace;text-align:center;padding:20px">
+                <div style="font-size:40px;line-height:1">🎬</div>
+                <div style="font-size:13px;font-weight:800;letter-spacing:3px;color:#c9c9c9">SOURCE BELUM TERSEDIA</div>
+                <div style="font-size:10px;letter-spacing:1px;opacity:.6;max-width:340px">poster udah siap — file film nyusul, card ini otomatis bisa diputar begitu source di-upload</div>
+              </div>
+            </div>
+            <div class="popup-foot" style="justify-content:center">
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;opacity:.55">// WILDWOOD (2026) · LAIKA · DIR. TRAVIS KNIGHT</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
   </div>
 
@@ -396,11 +444,11 @@
     }
 
     pop.classList.add('open');
-    if(vid.getAttribute('preload') !== 'auto'){ vid.setAttribute('preload','auto'); }
+    if(vid){ if(vid.getAttribute('preload') !== 'auto'){ vid.setAttribute('preload','auto'); } }
     statusEl.textContent = 'memuat #0' + n + ' — popup terbuka';
 
     setTimeout(function(){
-      try{ vid.play().catch(function(){}); }catch(e){}
+      if(vid){ try{ vid.play().catch(function(){}); }catch(e){} }
       pop.scrollIntoView({behavior:'smooth', block:'center'});
     }, 540);
   };
