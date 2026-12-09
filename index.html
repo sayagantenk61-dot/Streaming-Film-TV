@@ -305,19 +305,6 @@
   .foot-note a{color:var(--lime);text-decoration:none;border-bottom:2px dashed var(--lime)}
   .foot-note code{background:var(--yellow);color:var(--ink);padding:1px 5px;border:2px solid var(--paper)}
 
-  #status{
-    margin-top:14px;
-    font-size:11px;
-    font-weight:800;
-    letter-spacing:1.2px;
-    text-transform:uppercase;
-    background:var(--lime);
-    border:3px solid var(--ink);
-    display:inline-block;
-    padding:6px 11px;
-    box-shadow:4px 4px 0 var(--ink);
-  }
-
 /* ==== vault: resume-watch (disuntik htmlfeat) ==== */
 .video-box{position:relative}
 /* auto-next overlay: notif pindah part */
@@ -725,11 +712,6 @@
     Array.prototype.forEach.call(btns, function(b){
       b.classList.toggle('active', b.getAttribute('data-filter') === cat);
     });
-    if(statusEl){
-      var LABEL = {jav:'JAV', nonjav:'NON-JAV'};
-      var extra = (cat === 'all') ? '' : ' (' + (LABEL[cat] || cat.toUpperCase()) + ')';
-      statusEl.textContent = 'filter' + extra + ' — ' + shown + '/' + cards.length + ' video tampil';
-    }
     try{ localStorage.setItem('vault_filter', cat); }catch(e){}
     return shown;
   };
