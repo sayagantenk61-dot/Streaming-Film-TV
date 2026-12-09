@@ -964,6 +964,13 @@
     return false;
   }
 
+  window.closePopupAll = function(){
+    var open = document.querySelectorAll('.popup-wrap.open');
+    for(var i=0;i<open.length;i++){
+      var m = /^pop(\d+)$/.exec(open[i].id);
+      if(m && window.closePopup){ try{ window.closePopup(parseInt(m[1],10)); }catch(e){} }
+    }
+  };
   window.__tvKey = function(dir){
     if(dir === 'enter' || dir === 'ok') return activate();
     if(dir === 'back') return back();
