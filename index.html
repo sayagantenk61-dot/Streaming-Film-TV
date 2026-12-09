@@ -756,7 +756,7 @@
   var cards = document.querySelectorAll('.card');
   var btns  = document.querySelectorAll('.fbtn');
   var statusEl = document.getElementById('status');
-  var CATS = {};
+  var CATS = {jav:0,nonjav:0};
   Array.prototype.forEach.call(cards, function(c){
     var k = c.getAttribute('data-cat') || 'jav';
     CATS[k] = (CATS[k] || 0) + 1;
