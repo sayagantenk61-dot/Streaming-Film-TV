@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>STREAMING FILM TV — NEO BRUTALISM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -337,6 +337,21 @@
   .card[data-cat="nonjav"] .numtag{box-shadow:4px 4px 0 var(--blue)}
   .meta .specs i.cat{background:var(--orange);color:var(--paper);letter-spacing:1.2px}
   .card[data-cat="nonjav"] .meta .specs i.cat{background:var(--blue)}
+
+  /* ---------- ORIENTATION / ANDROID TV ---------- */
+  .rotate-hint{
+    display:none;position:fixed;inset:0;z-index:99999;
+    background:var(--ink);color:var(--paper);
+    align-items:center;justify-content:center;flex-direction:column;gap:18px;
+    font-family:'IBM Plex Mono',monospace;text-align:center;padding:24px;
+  }
+  .rotate-hint .rot-ico{font-size:64px;line-height:1;display:inline-block;animation:rot 1.6s ease-in-out infinite}
+  @keyframes rot{0%,40%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+  @media (orientation:portrait){
+    .rotate-hint{display:flex}
+  }
+  html.tv .rotate-hint{display:none!important}
+  html.tv .video-box video{height:auto}
 
 </style>
 </head>
@@ -720,6 +735,71 @@
     var f = localStorage.getItem('vault_filter');
     if(f && f !== 'all') window.filterCat(f);
   }catch(e){}
+})();
+</script>
+
+<!-- auto-landscape + android tv mode -->
+<div class="rotate-hint" id="rotateHint" aria-hidden="true">
+  <div class="rot-ico">⟳</div>
+  <div style="font-size:13px;font-weight:800;letter-spacing:3px">PUTAR KE LANDSCAPE</div>
+  <div style="font-size:10px;opacity:.55;letter-spacing:1px;max-width:280px">layar ini dioptimalkan untuk mode landscape — android tv / tv box otomatis landscape</div>
+</div>
+
+<script>
+(function(){
+  var UA = navigator.userAgent || '';
+  var isTV = /(Android TV|GoogleTV|Google TV|BRAVIA|AFT[A-Z]|Fire TV|SHIELD|MiBox|Mi TV|SmartTV|SMART-TV|Tizen|webOS|HbbTV)/i.test(UA);
+  if(isTV){ document.documentElement.classList.add('tv'); }
+
+  function lockLandscape(){
+    try{
+      if(screen.orientation && screen.orientation.lock){
+        var p = screen.orientation.lock('landscape');
+        if(p && p.catch) p.catch(function(){});
+      } else if(screen.lockOrientation){
+        screen.lockOrientation('landscape');
+      } else if(screen.mozLockOrientation){
+        screen.mozLockOrientation('landscape');
+      }
+    }catch(e){}
+  }
+  function unlockOrientation(){
+    try{
+      if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+      else if(screen.unlockOrientation) screen.unlockOrientation();
+    }catch(e){}
+  }
+  function goFullscreen(vid){
+    try{
+      if(vid.requestFullscreen){
+        var p = vid.requestFullscreen();
+        if(p && p.catch) p.catch(function(){});
+      } else if(vid.webkitEnterFullscreen){
+        vid.webkitEnterFullscreen();
+      } else if(vid.webkitRequestFullscreen){
+        vid.webkitRequestFullscreen();
+      }
+    }catch(e){}
+  }
+
+  var _open = window.openPopup;
+  window.openPopup = function(n){
+    if(_open) _open.apply(this, arguments);
+    lockLandscape();
+    if(isTV){
+      var vid = document.getElementById('vid' + n);
+      if(vid){
+        goFullscreen(vid);
+        setTimeout(function(){ try{ var p = vid.play(); if(p && p.catch) p.catch(function(){}); }catch(e){} }, 60);
+      }
+    }
+  };
+  var _close = window.closePopup;
+  window.closePopup = function(n){
+    if(_close) _close.apply(this, arguments);
+    unlockOrientation();
+    try{ if(document.fullscreenElement && document.exitFullscreen){ var p = document.exitFullscreen(); if(p && p.catch) p.catch(function(){}); } }catch(e){}
+  };
 })();
 </script>
 
