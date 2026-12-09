@@ -366,6 +366,36 @@
   .card[data-cat="film"] .meta .specs i.cat{background:var(--lime);color:var(--ink)}
   .card[data-cat="film"] .cover img{aspect-ratio:2/3}
 
+  /* ---------- TV D-PAD FOCUS (penunjuk pilihan) ---------- */
+  :focus{outline:none}
+  html.tv-nav .cover:focus,
+  html.tv-nav .closebtn:focus,
+  html.tv-nav .seek:focus,
+  html.tv-nav video:focus{
+    outline:5px solid var(--lime);
+    outline-offset:4px;
+    transform:translate(-3px,-3px) scale(1.02);
+    box-shadow:10px 10px 0 var(--lime);
+    z-index:20;
+    position:relative;
+  }
+  html.tv-nav .cover:focus .play-badge{
+    background:var(--lime);
+    transform:translate(-50%,-50%) rotate(8deg) scale(1.18);
+  }
+  html.tv-nav .cover:focus .cover-tag{background:var(--lime);font-size:10px}
+  html.tv-nav video:focus{outline-offset:-6px}
+  .tvhint{display:none}
+  html.tv-nav .tvhint{
+    display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9000;
+    justify-content:center;align-items:center;gap:16px;padding:7px 12px;
+    background:var(--ink);color:var(--paper);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;
+    border-top:3px solid var(--lime);
+  }
+  .tvhint b{color:var(--lime);font-size:13px}
+  html.tv-nav body{padding-bottom:96px}
+
   /* ---------- ORIENTATION / ANDROID TV ---------- */
   .rotate-hint{
     display:none;position:fixed;inset:0;z-index:99999;
@@ -427,7 +457,7 @@
               <button class="closebtn" onclick="closePopup(1)">✕ TUTUP</button>
             </div>
             <div class="video-box">
-              <video id="vid1" preload="none" controls playsinline
+              <video id="vid1" preload="none" controls playsinline tabindex="0"
                 src="https://github.com/sayagantenk61-dot/Streaming-Film-TV/releases/download/wildwood-2026-1080p/wildwood-2026-1080p-part1.mp4"></video>
             </div>
             <div class="popup-foot">
@@ -492,7 +522,8 @@
 
     setTimeout(function(){
       if(vid){ try{ vid.play().catch(function(){}); }catch(e){} }
-      pop.scrollIntoView({behavior:'smooth', block:'center'});
+      try{ pop.scrollIntoView({behavior:'smooth', block:'center'}); }
+      catch(e1){ try{ pop.scrollIntoView(); }catch(e2){} }
     }, 540);
   };
 
@@ -834,6 +865,163 @@
     unlockOrientation();
     try{ if(document.fullscreenElement && document.exitFullscreen){ var p = document.exitFullscreen(); if(p && p.catch) p.catch(function(){}); } }catch(e){}
   };
+})();
+</script>
+
+
+<div class="tvhint" id="tvhint">
+  <span><b>&#9650;&#9660;&#9664;&#9654;</b> PILIH</span>
+  <span><b>OK</b> PUTAR</span>
+  <span><b>BACK</b> TUTUP</span>
+  <span><b>MENU</b> REFRESH</span>
+</div>
+
+<script>
+/* ============ TV D-PAD SPATIAL NAVIGATION ============ */
+(function(){
+  var root = document.documentElement;
+  var TV = /Android TV|Google TV|BRAVIA|AFT[A-Z0-9]|SHIELD|MiBox|Mi TV|Tizen|webOS|HbbTV|Leanback|Web0S/i.test(navigator.userAgent);
+  if(TV){ root.classList.add('tv-nav'); root.classList.add('tv'); }
+  try{ if(window.AndroidNav && AndroidNav.setActive){ AndroidNav.setActive(true); } }catch(e){}
+
+  var SEL = '.cover, .closebtn, .seek, video[controls]';
+
+  function hasLayout(){
+    return document.body.getBoundingClientRect().width > 0;
+  }
+  function visible(el){
+    if(!el || el.disabled) return false;
+    var cs = window.getComputedStyle(el);
+    if(cs.visibility === 'hidden' || cs.display === 'none') return false;
+    var card = el.closest ? el.closest('.card') : null;
+    if(card && card.hasAttribute('hidden')) return false;
+    var pw = el.closest ? el.closest('.popup-wrap') : null;
+    if(pw && !pw.classList.contains('open')) return false;
+    if(hasLayout()){
+      var r = el.getBoundingClientRect();
+      if(r.width < 4 || r.height < 4) return false;
+    }
+    return true;
+  }
+  function items(){
+    return [].slice.call(document.querySelectorAll(SEL)).filter(visible);
+  }
+
+  function center(el){
+    var r = el.getBoundingClientRect();
+    return { x: r.left + r.width/2, y: r.top + r.height/2, r: r };
+  }
+
+  function move(dir){
+    var all = items();
+    if(!all.length) return false;
+    var cur = document.activeElement;
+    if(!cur || all.indexOf(cur) < 0){
+      all[0].focus();
+      try{ all[0].scrollIntoView({block:'nearest', inline:'nearest'}); }
+      catch(e1){ try{ all[0].scrollIntoView(); }catch(e2){} }
+      return true;
+    }
+    var c = center(cur);
+    var best = null, bestScore = Infinity;
+    for(var i = 0; i < all.length; i++){
+      var el = all[i];
+      if(el === cur) continue;
+      var t = center(el);
+      var dx = t.x - c.x, dy = t.y - c.y;
+      var primary, secondary;
+      if(dir === 'left'){ if(dx > -6) continue; primary = -dx; secondary = Math.abs(dy); }
+      else if(dir === 'right'){ if(dx < 6) continue; primary = dx; secondary = Math.abs(dy); }
+      else if(dir === 'up'){ if(dy > -6) continue; primary = -dy; secondary = Math.abs(dx); }
+      else { if(dy < 6) continue; primary = dy; secondary = Math.abs(dx); }
+      var score = primary + secondary * 1.6;
+      if(score < bestScore){ bestScore = score; best = el; }
+    }
+    if(!best) return false;
+    best.focus();
+    try{ best.scrollIntoView({block:'nearest', inline:'nearest'}); }
+    catch(e1){ try{ best.scrollIntoView(); }catch(e2){} }
+    return true;
+  }
+
+  function activate(){
+    var el = document.activeElement;
+    if(!el || el === document.body){ var it = items(); if(it.length){ it[0].focus(); return true; } return false; }
+    if(el.tagName === 'VIDEO'){
+      try{ if(el.paused){ el.play(); } else { el.pause(); } }catch(e){}
+      return true;
+    }
+    if(typeof el.click === 'function'){ el.click(); return true; }
+    return false;
+  }
+
+  function back(){
+    var open = document.querySelector('.popup-wrap.open');
+    if(open){
+      var m = /^pop(\d+)$/.exec(open.id);
+      if(m && window.closePopup){ window.closePopup(parseInt(m[1], 10)); return true; }
+    }
+    return false;
+  }
+
+  window.__tvKey = function(dir){
+    if(dir === 'enter' || dir === 'ok') return activate();
+    if(dir === 'back') return back();
+    return move(dir);
+  };
+
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if(k === 'Escape'){ if(back()){ e.preventDefault(); } return; }
+    if(k === 'Enter' || k === ' ' || k === 'Spacebar'){
+      if(document.activeElement && document.activeElement.tagName === 'VIDEO') return;
+      if(activate()){ e.preventDefault(); }
+      return;
+    }
+    var map = { ArrowLeft:'left', ArrowUp:'up', ArrowRight:'right', ArrowDown:'down' };
+    if(map[k]){
+      if(document.activeElement && document.activeElement.tagName === 'VIDEO') return;
+      if(move(map[k])){ e.preventDefault(); }
+    }
+  }, true);
+
+  /* popup: fokus ke video, kasih tau native biar BACK diteruskan ke JS */
+  var _open = window.openPopup;
+  if(typeof _open === 'function'){
+    window.openPopup = function(n){
+      var r = _open.apply(this, arguments);
+      try{ if(window.AndroidNav && AndroidNav.setPopup){ AndroidNav.setPopup(true); } }catch(e){}
+      setTimeout(function(){
+        var v = document.getElementById('vid' + n);
+        if(v){ try{ v.focus(); }catch(e){} }
+      }, 350);
+      return r;
+    };
+  }
+  var _close = window.closePopup;
+  if(typeof _close === 'function'){
+    window.closePopup = function(n){
+      var r = _close.apply(this, arguments);
+      try{ if(window.AndroidNav && AndroidNav.setPopup){ AndroidNav.setPopup(false); } }catch(e){}
+      setTimeout(function(){
+        var c = document.getElementById('cover' + n);
+        if(c && visible(c)){ try{ c.focus(); }catch(e){} }
+      }, 120);
+      return r;
+    };
+  }
+
+  function boot(){
+    if(!TV) return;
+    var it = items();
+    if(it.length){ try{ it[0].focus(); }catch(e){} }
+  }
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+  window.addEventListener('load', boot);
 })();
 </script>
 
