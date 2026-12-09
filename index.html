@@ -376,13 +376,11 @@
 
   </div>
 
-  <div id="status">siap — klik cover untuk membuka popup</div>
-
 </div>
 
 <script>
 (function(){
-  var statusEl = document.getElementById('status');
+  var statusEl = document.getElementById('status') || {textContent: ''};
 
   window.openPopup = function(n){
     var vid = document.getElementById('vid' + n);
@@ -698,7 +696,7 @@
 (function(){
   var cards = document.querySelectorAll('.card');
   var btns  = document.querySelectorAll('.fbtn');
-  var statusEl = document.getElementById('status');
+  var statusEl = document.getElementById('status') || {textContent: ''};
   var CATS = {jav:0,nonjav:0};
   Array.prototype.forEach.call(cards, function(c){
     var k = c.getAttribute('data-cat') || 'jav';
