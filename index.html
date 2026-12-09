@@ -519,10 +519,9 @@
 
     pop.classList.add('open');
     if(vid){ if(vid.getAttribute('preload') !== 'auto'){ vid.setAttribute('preload','auto'); } }
-    statusEl.textContent = 'memuat #0' + n + ' — popup terbuka';
+    statusEl.textContent = 'memuat #0' + n + ' — pencet OK / PART buat muter';
 
     setTimeout(function(){
-      if(vid){ try{ vid.play().catch(function(){}); }catch(e){} }
       try{ pop.scrollIntoView({behavior:'smooth', block:'center'}); }
       catch(e1){ try{ pop.scrollIntoView(); }catch(e2){} }
     }, 540);
@@ -852,13 +851,8 @@
   window.openPopup = function(n){
     if(_open) _open.apply(this, arguments);
     lockLandscape();
-    if(isTV){
-      var vid = document.getElementById('vid' + n);
-      if(vid){
-        goFullscreen(vid);
-        setTimeout(function(){ try{ var p = vid.play(); if(p && p.catch) p.catch(function(){}); }catch(e){} }, 60);
-      }
-    }
+    /* TV: TIDAK auto-fullscreen & TIDAK autoplay — popup tampil, fokus di video,
+       OK = muter, tombol PART 1/2 = pindah part. Fullscreen manual via ikon di player. */
   };
   var _close = window.closePopup;
   window.closePopup = function(n){
