@@ -765,24 +765,11 @@
     Array.prototype.forEach.call(btns, function(b){
       b.classList.toggle('active', b.getAttribute('data-filter') === cat);
     });
-    try{ localStorage.setItem('vault_filter', cat); }catch(e){}
     return shown;
   };
 
-  // shortcut keyboard 1/2/3 (abaikan saat fokus di input)
-  document.addEventListener('keydown', function(e){
-    var t = e.target && e.target.tagName;
-    if(t === 'INPUT' || t === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
-    if(e.key === '1') window.filterCat('all');
-    else if(e.key === '2') window.filterCat('jav');
-    else if(e.key === '3') window.filterCat('nonjav');
-  });
-
-  // pulihkan filter terakhir
-  try{
-    var f = localStorage.getItem('vault_filter');
-    if(f && f !== 'all') window.filterCat(f);
-  }catch(e){}
+  // bersihin sisa filter lama (pernah nyembunyiin card pas load)
+  try{ localStorage.removeItem('vault_filter'); }catch(e){}
 })();
 </script>
 
